@@ -1,0 +1,1334 @@
+[
+  {
+    "budget": 4194304,
+    "gpu": {
+      "attempts": 1,
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "driver": "620.85.02",
+      "method": "Vulkan RGBA8 mip chains / NVML process bytes",
+      "minimum": 131072,
+      "optimized": {
+        "allocation": 4187136,
+        "before": 4161536,
+        "delta": 4194304,
+        "image_bytes": [
+          1399808,
+          351232,
+          351232,
+          23552,
+          89088,
+          89088,
+          351232,
+          351232,
+          89088,
+          351232,
+          351232,
+          351232,
+          7168,
+          7168,
+          23552
+        ],
+        "loaded": 8355840,
+        "released": 4161536
+      },
+      "original": {
+        "allocation": 83911680,
+        "before": 4161536,
+        "delta": 83951616,
+        "image_bytes": [
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112
+        ],
+        "loaded": 88113152,
+        "released": 4161536
+      }
+    },
+    "minimum": 81900,
+    "original": 83886060,
+    "rmse": 7.234980692805739,
+    "rows": [
+      {
+        "after": 1398100,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Normal",
+        "level": 1,
+        "name": "Hose",
+        "to": [
+          512,
+          512
+        ]
+      },
+      {
+        "after": 349524,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "AO / roughness / metal",
+        "level": 2,
+        "name": "Hose",
+        "to": [
+          256,
+          256
+        ]
+      },
+      {
+        "after": 349524,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Color",
+        "level": 2,
+        "name": "Hose",
+        "to": [
+          256,
+          256
+        ]
+      },
+      {
+        "after": 21844,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Normal",
+        "level": 4,
+        "name": "GlassPlastic",
+        "to": [
+          64,
+          64
+        ]
+      },
+      {
+        "after": 87380,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "AO / roughness / metal",
+        "level": 3,
+        "name": "GlassPlastic",
+        "to": [
+          128,
+          128
+        ]
+      },
+      {
+        "after": 87380,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Color",
+        "level": 3,
+        "name": "GlassPlastic",
+        "to": [
+          128,
+          128
+        ]
+      },
+      {
+        "after": 349524,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Normal",
+        "level": 2,
+        "name": "MetalParts",
+        "to": [
+          256,
+          256
+        ]
+      },
+      {
+        "after": 349524,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "AO / roughness / metal",
+        "level": 2,
+        "name": "MetalParts",
+        "to": [
+          256,
+          256
+        ]
+      },
+      {
+        "after": 87380,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Color",
+        "level": 3,
+        "name": "MetalParts",
+        "to": [
+          128,
+          128
+        ]
+      },
+      {
+        "after": 349524,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Normal",
+        "level": 2,
+        "name": "LeatherParts",
+        "to": [
+          256,
+          256
+        ]
+      },
+      {
+        "after": 349524,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "AO / roughness / metal",
+        "level": 2,
+        "name": "LeatherParts",
+        "to": [
+          256,
+          256
+        ]
+      },
+      {
+        "after": 349524,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Color",
+        "level": 2,
+        "name": "LeatherParts",
+        "to": [
+          256,
+          256
+        ]
+      },
+      {
+        "after": 5460,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Normal",
+        "level": 5,
+        "name": "Lenses",
+        "to": [
+          32,
+          32
+        ]
+      },
+      {
+        "after": 5460,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "AO / roughness / metal",
+        "level": 5,
+        "name": "Lenses",
+        "to": [
+          32,
+          32
+        ]
+      },
+      {
+        "after": 21844,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Color",
+        "level": 4,
+        "name": "Lenses",
+        "to": [
+          64,
+          64
+        ]
+      }
+    ],
+    "training": [
+      [
+        0.0,
+        8.0
+      ],
+      [
+        60.0,
+        -12.0
+      ],
+      [
+        120.0,
+        22.0
+      ],
+      [
+        180.0,
+        -8.0
+      ],
+      [
+        240.0,
+        12.0
+      ],
+      [
+        300.0,
+        -22.0
+      ]
+    ],
+    "triangles": 94722,
+    "uniform_bytes": 4156080,
+    "uniform_rmse": 8.060105896921401,
+    "used": 4161516,
+    "validation": [
+      [
+        30.0,
+        -18.0
+      ],
+      [
+        150.0,
+        18.0
+      ],
+      [
+        270.0,
+        5.0
+      ]
+    ],
+    "validation_pixels": 30188
+  },
+  {
+    "budget": 8388608,
+    "gpu": {
+      "attempts": 1,
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "driver": "620.85.02",
+      "method": "Vulkan RGBA8 mip chains / NVML process bytes",
+      "minimum": 131072,
+      "optimized": {
+        "allocation": 8381440,
+        "before": 4161536,
+        "delta": 8388608,
+        "image_bytes": [
+          1399808,
+          351232,
+          1399808,
+          23552,
+          89088,
+          89088,
+          1399808,
+          351232,
+          89088,
+          1399808,
+          351232,
+          1399808,
+          7168,
+          7168,
+          23552
+        ],
+        "loaded": 12550144,
+        "released": 4161536
+      },
+      "original": {
+        "allocation": 83911680,
+        "before": 4161536,
+        "delta": 83951616,
+        "image_bytes": [
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112
+        ],
+        "loaded": 88113152,
+        "released": 4161536
+      }
+    },
+    "minimum": 81900,
+    "original": 83886060,
+    "rmse": 5.93854255963673,
+    "rows": [
+      {
+        "after": 1398100,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Normal",
+        "level": 1,
+        "name": "Hose",
+        "to": [
+          512,
+          512
+        ]
+      },
+      {
+        "after": 349524,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "AO / roughness / metal",
+        "level": 2,
+        "name": "Hose",
+        "to": [
+          256,
+          256
+        ]
+      },
+      {
+        "after": 1398100,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Color",
+        "level": 1,
+        "name": "Hose",
+        "to": [
+          512,
+          512
+        ]
+      },
+      {
+        "after": 21844,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Normal",
+        "level": 4,
+        "name": "GlassPlastic",
+        "to": [
+          64,
+          64
+        ]
+      },
+      {
+        "after": 87380,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "AO / roughness / metal",
+        "level": 3,
+        "name": "GlassPlastic",
+        "to": [
+          128,
+          128
+        ]
+      },
+      {
+        "after": 87380,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Color",
+        "level": 3,
+        "name": "GlassPlastic",
+        "to": [
+          128,
+          128
+        ]
+      },
+      {
+        "after": 1398100,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Normal",
+        "level": 1,
+        "name": "MetalParts",
+        "to": [
+          512,
+          512
+        ]
+      },
+      {
+        "after": 349524,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "AO / roughness / metal",
+        "level": 2,
+        "name": "MetalParts",
+        "to": [
+          256,
+          256
+        ]
+      },
+      {
+        "after": 87380,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Color",
+        "level": 3,
+        "name": "MetalParts",
+        "to": [
+          128,
+          128
+        ]
+      },
+      {
+        "after": 1398100,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Normal",
+        "level": 1,
+        "name": "LeatherParts",
+        "to": [
+          512,
+          512
+        ]
+      },
+      {
+        "after": 349524,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "AO / roughness / metal",
+        "level": 2,
+        "name": "LeatherParts",
+        "to": [
+          256,
+          256
+        ]
+      },
+      {
+        "after": 1398100,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Color",
+        "level": 1,
+        "name": "LeatherParts",
+        "to": [
+          512,
+          512
+        ]
+      },
+      {
+        "after": 5460,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Normal",
+        "level": 5,
+        "name": "Lenses",
+        "to": [
+          32,
+          32
+        ]
+      },
+      {
+        "after": 5460,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "AO / roughness / metal",
+        "level": 5,
+        "name": "Lenses",
+        "to": [
+          32,
+          32
+        ]
+      },
+      {
+        "after": 21844,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Color",
+        "level": 4,
+        "name": "Lenses",
+        "to": [
+          64,
+          64
+        ]
+      }
+    ],
+    "training": [
+      [
+        0.0,
+        8.0
+      ],
+      [
+        60.0,
+        -12.0
+      ],
+      [
+        120.0,
+        22.0
+      ],
+      [
+        180.0,
+        -8.0
+      ],
+      [
+        240.0,
+        12.0
+      ],
+      [
+        300.0,
+        -22.0
+      ]
+    ],
+    "triangles": 94722,
+    "uniform_bytes": 8326800,
+    "uniform_rmse": 6.901279492115802,
+    "used": 8355820,
+    "validation": [
+      [
+        30.0,
+        -18.0
+      ],
+      [
+        150.0,
+        18.0
+      ],
+      [
+        270.0,
+        5.0
+      ]
+    ],
+    "validation_pixels": 30188
+  },
+  {
+    "budget": 16777216,
+    "gpu": {
+      "attempts": 1,
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "driver": "620.85.02",
+      "method": "Vulkan RGBA8 mip chains / NVML process bytes",
+      "minimum": 131072,
+      "optimized": {
+        "allocation": 16720896,
+        "before": 4161536,
+        "delta": 16777216,
+        "image_bytes": [
+          5594112,
+          1399808,
+          1399808,
+          89088,
+          351232,
+          351232,
+          1399808,
+          351232,
+          1399808,
+          1399808,
+          1399808,
+          1399808,
+          7168,
+          89088,
+          89088
+        ],
+        "loaded": 20938752,
+        "released": 4161536
+      },
+      "original": {
+        "allocation": 83911680,
+        "before": 4161536,
+        "delta": 83951616,
+        "image_bytes": [
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112
+        ],
+        "loaded": 88113152,
+        "released": 4161536
+      }
+    },
+    "minimum": 81900,
+    "original": 83886060,
+    "rmse": 4.596116110883071,
+    "rows": [
+      {
+        "after": 5592404,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Normal",
+        "level": 0,
+        "name": "Hose",
+        "to": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "after": 1398100,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "AO / roughness / metal",
+        "level": 1,
+        "name": "Hose",
+        "to": [
+          512,
+          512
+        ]
+      },
+      {
+        "after": 1398100,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Color",
+        "level": 1,
+        "name": "Hose",
+        "to": [
+          512,
+          512
+        ]
+      },
+      {
+        "after": 87380,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Normal",
+        "level": 3,
+        "name": "GlassPlastic",
+        "to": [
+          128,
+          128
+        ]
+      },
+      {
+        "after": 349524,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "AO / roughness / metal",
+        "level": 2,
+        "name": "GlassPlastic",
+        "to": [
+          256,
+          256
+        ]
+      },
+      {
+        "after": 349524,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Color",
+        "level": 2,
+        "name": "GlassPlastic",
+        "to": [
+          256,
+          256
+        ]
+      },
+      {
+        "after": 1398100,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Normal",
+        "level": 1,
+        "name": "MetalParts",
+        "to": [
+          512,
+          512
+        ]
+      },
+      {
+        "after": 349524,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "AO / roughness / metal",
+        "level": 2,
+        "name": "MetalParts",
+        "to": [
+          256,
+          256
+        ]
+      },
+      {
+        "after": 1398100,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Color",
+        "level": 1,
+        "name": "MetalParts",
+        "to": [
+          512,
+          512
+        ]
+      },
+      {
+        "after": 1398100,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Normal",
+        "level": 1,
+        "name": "LeatherParts",
+        "to": [
+          512,
+          512
+        ]
+      },
+      {
+        "after": 1398100,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "AO / roughness / metal",
+        "level": 1,
+        "name": "LeatherParts",
+        "to": [
+          512,
+          512
+        ]
+      },
+      {
+        "after": 1398100,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Color",
+        "level": 1,
+        "name": "LeatherParts",
+        "to": [
+          512,
+          512
+        ]
+      },
+      {
+        "after": 5460,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Normal",
+        "level": 5,
+        "name": "Lenses",
+        "to": [
+          32,
+          32
+        ]
+      },
+      {
+        "after": 87380,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "AO / roughness / metal",
+        "level": 3,
+        "name": "Lenses",
+        "to": [
+          128,
+          128
+        ]
+      },
+      {
+        "after": 87380,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Color",
+        "level": 3,
+        "name": "Lenses",
+        "to": [
+          128,
+          128
+        ]
+      }
+    ],
+    "training": [
+      [
+        0.0,
+        8.0
+      ],
+      [
+        60.0,
+        -12.0
+      ],
+      [
+        120.0,
+        22.0
+      ],
+      [
+        180.0,
+        -8.0
+      ],
+      [
+        240.0,
+        12.0
+      ],
+      [
+        300.0,
+        -22.0
+      ]
+    ],
+    "triangles": 94722,
+    "uniform_bytes": 16687020,
+    "uniform_rmse": 5.483071449068352,
+    "used": 16695276,
+    "validation": [
+      [
+        30.0,
+        -18.0
+      ],
+      [
+        150.0,
+        18.0
+      ],
+      [
+        270.0,
+        5.0
+      ]
+    ],
+    "validation_pixels": 30188
+  },
+  {
+    "budget": 33554432,
+    "gpu": {
+      "attempts": 1,
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "driver": "620.85.02",
+      "method": "Vulkan RGBA8 mip chains / NVML process bytes",
+      "minimum": 131072,
+      "optimized": {
+        "allocation": 33498112,
+        "before": 4161536,
+        "delta": 33554432,
+        "image_bytes": [
+          5594112,
+          1399808,
+          5594112,
+          89088,
+          351232,
+          351232,
+          5594112,
+          351232,
+          1399808,
+          5594112,
+          1399808,
+          5594112,
+          7168,
+          89088,
+          89088
+        ],
+        "loaded": 37715968,
+        "released": 4161536
+      },
+      "original": {
+        "allocation": 83911680,
+        "before": 4161536,
+        "delta": 83951616,
+        "image_bytes": [
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112,
+          5594112
+        ],
+        "loaded": 88113152,
+        "released": 4161536
+      }
+    },
+    "minimum": 81900,
+    "original": 83886060,
+    "rmse": 1.974830474162298,
+    "rows": [
+      {
+        "after": 5592404,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Normal",
+        "level": 0,
+        "name": "Hose",
+        "to": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "after": 1398100,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "AO / roughness / metal",
+        "level": 1,
+        "name": "Hose",
+        "to": [
+          512,
+          512
+        ]
+      },
+      {
+        "after": 5592404,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Color",
+        "level": 0,
+        "name": "Hose",
+        "to": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "after": 87380,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Normal",
+        "level": 3,
+        "name": "GlassPlastic",
+        "to": [
+          128,
+          128
+        ]
+      },
+      {
+        "after": 349524,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "AO / roughness / metal",
+        "level": 2,
+        "name": "GlassPlastic",
+        "to": [
+          256,
+          256
+        ]
+      },
+      {
+        "after": 349524,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Color",
+        "level": 2,
+        "name": "GlassPlastic",
+        "to": [
+          256,
+          256
+        ]
+      },
+      {
+        "after": 5592404,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Normal",
+        "level": 0,
+        "name": "MetalParts",
+        "to": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "after": 349524,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "AO / roughness / metal",
+        "level": 2,
+        "name": "MetalParts",
+        "to": [
+          256,
+          256
+        ]
+      },
+      {
+        "after": 1398100,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Color",
+        "level": 1,
+        "name": "MetalParts",
+        "to": [
+          512,
+          512
+        ]
+      },
+      {
+        "after": 5592404,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Normal",
+        "level": 0,
+        "name": "LeatherParts",
+        "to": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "after": 1398100,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "AO / roughness / metal",
+        "level": 1,
+        "name": "LeatherParts",
+        "to": [
+          512,
+          512
+        ]
+      },
+      {
+        "after": 5592404,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Color",
+        "level": 0,
+        "name": "LeatherParts",
+        "to": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "after": 5460,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Normal",
+        "level": 5,
+        "name": "Lenses",
+        "to": [
+          32,
+          32
+        ]
+      },
+      {
+        "after": 87380,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "AO / roughness / metal",
+        "level": 3,
+        "name": "Lenses",
+        "to": [
+          128,
+          128
+        ]
+      },
+      {
+        "after": 87380,
+        "before": 5592404,
+        "from": [
+          1024,
+          1024
+        ],
+        "kind": "Color",
+        "level": 3,
+        "name": "Lenses",
+        "to": [
+          128,
+          128
+        ]
+      }
+    ],
+    "training": [
+      [
+        0.0,
+        8.0
+      ],
+      [
+        60.0,
+        -12.0
+      ],
+      [
+        120.0,
+        22.0
+      ],
+      [
+        180.0,
+        -8.0
+      ],
+      [
+        240.0,
+        12.0
+      ],
+      [
+        300.0,
+        -22.0
+      ]
+    ],
+    "triangles": 94722,
+    "uniform_bytes": 33443340,
+    "uniform_rmse": 4.132984966679266,
+    "used": 33472492,
+    "validation": [
+      [
+        30.0,
+        -18.0
+      ],
+      [
+        150.0,
+        18.0
+      ],
+      [
+        270.0,
+        5.0
+      ]
+    ],
+    "validation_pixels": 30188
+  }
+]

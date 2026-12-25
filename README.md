@@ -1,5 +1,110 @@
 # Texture Lab
 
-Choose a GPU memory budget for a 3D model. Texture Lab compares the visual impact of different texture resolutions, then exports a resized GLB. It combines Rust, WebAssembly, Vulkan and NVIDIA NVML.
+Fit the textures of a static GLB model into a GPU memory budget. The same Rust library powers a command line tool and a WebAssembly worker. All model processing stays on the device.
 
-[Browse the implementation and setup instructions](https://github.com/Samim-LTD/texture-lab/tree/Sajad) · [Review the proposed changes](https://github.com/Samim-LTD/texture-lab/pulls)
+## Try it
+
+The bundled Flight Helmet sample went from **80.06 MiB to 16 MiB of measured texture VRAM** on an RTX 4060 Laptop GPU. The selected textures yielded 16.2% lower RGB error than a uniform resize at a similar raw byte count. [Inspect the raw readings](web/benchmarks.json).
+
+| Original | Pixel error after optimization |
+|:--:|:--:|
+| <img src="web/original.png" width="330" alt="Flight Helmet sample"> | <img src="web/error.png" width="330" alt="Heatmap of RGB differences at 16 MiB"> |
+
+Install stable Rust and Cargo. From the repository root, run
+
+```sh
+cargo run --release --locked -- serve
+```
+
+Open [Texture Lab](http://127.0.0.1:4174/). Drag the divider to compare renders, press play to rotate the model, or inspect the heatmap. Try a preset, move the slider or enter a value in MiB. Download the optimized GLB or export the JSON measurements. Open another model with **Open GLB** or drop it onto the page.
+
+### Read the GPU counter
+
+On Linux, use the exact loopback address above with the NVIDIA driver, NVML and Vulkan 1.1 or later on a supported discrete NVIDIA GPU. The preview runs the measurement automatically. Click the GPU name under **Texture VRAM** to see the original counter values, or use the circular arrow to rerun. The worker sends the GLB only to this same-origin local preview. The helper processes it in memory and discards it after each run.
+
+| Badge | Source |
+|---|---|
+| Live | A fresh local GPU upload and process VRAM reading for this input and budget. |
+| Recorded | A [saved hardware run](./web/benchmarks.json) for the bundled Flight Helmet at 4, 8, 16 or 32 MiB. The worker replays its exact selection and checks the resulting sizes and error. |
+| Estimate | Raw RGBA8 pixels including mipmaps when live measurements and matching recordings are unavailable. |
+
+The static build runs in the browser without contacting a helper. A visitor can try custom GLBs there. Live readings require the native preview or CLI.
+
+### Run the command line tool
+
+From this directory, the following creates a new GLB and prints JSON. The CLI will refuse to overwrite an existing output file. The measured mode fails explicitly when the driver counter is unavailable or the budget is below the measured minimum. Omit `--measure` for portable, pixel-based planning.
+
+```sh
+cargo build --release --locked
+target/release/texture-lab --measure ./web/flight-helmet.glb 16 target/helmet-16.glb > target/report.json
+```
+
+## How measurement works
+
+1. Match the Vulkan physical device to NVML by PCI bus address. Warm up the graphics queue with a small upload. Read only this process’s [NVIDIA graphics memory counter](https://docs.nvidia.com/deploy/nvml-api/620/api/group__nvmlDeviceQueries.html).
+2. Query Vulkan image requirements for each candidate resolution. Pack the selected images into a single aligned device-local block. Copy the actual pixels and all mip levels from a separate, host-visible system memory buffer.
+3. Wait for the queue to finish. Record VRAM before upload, with the textures loaded, and after release. Reject a zero delta or a changed baseline. Measure the original and optimized sets separately.
+4. If the measured difference exceeds the budget, reduce the solver limit and try again. After four failed passes, use the already measured minimum plan. The web control clamps to the measured range.
+
+The JSON fields `gpu.original.delta` and `gpu.optimized.delta` are process byte differences. Each `image_bytes` array accounts for the packed Vulkan allocation including alignment. NVML can report extra driver rounding for the block. The top-level `used`, `original` and `uniform_bytes` always count raw RGBA8 bytes. Other hardware, compression and allocation strategies can produce different readings. This probe isolates the texture upload. It excludes the rest of a game or browser, including meshes and render targets.
+
+## What the numbers mean
+
+- **Estimated bytes.** Each embedded image is counted once at four bytes per pixel, including every mip level down to 1×1. Actual GPU usage depends on format, compression, alignment, sharing and the renderer. Exported images that change are encoded as PNG, so the GLB may grow on disk.
+- **Optimization.** The software rasterizer renders six orthographic views at 224×224. It caches visible surfaces with a depth buffer. Each map is halved repeatedly using a triangle filter on stored channels, stopping once its long edge reaches 32 pixels or less. The solver measures squared RGB error by changing one map at a time, then uses a multiple-choice knapsack search to select one resolution per image. It prunes dominated states and retains at most 4,096 evenly spaced states per stage. This is an approximation because maps interact, and discrete resolutions can leave budget unused.
+- **Evaluation.** Three other camera poses measure the combined result against the full model. The score is root mean squared error over visible RGB samples, on a 0–255 scale. The uniform method uses a common scale and integer dimensions that fit the raw mipmapped byte count of the selected textures. The uniform baseline is evaluated in the software renderer. Its VRAM is not sampled. The report includes its exact spend and both camera sets. Both methods use the same light and camera setup. This is a test of this renderer on these views. It says nothing about frame rate.
+- **Heatmap.** Each pixel shows its largest absolute RGB channel difference. Navy is zero and red means 48 or more. The metric panel uses the three fixed test views even as you orbit.
+
+## Reproducible checks
+
+```sh
+cargo fmt --check
+cargo clippy --locked --release --all-targets -- -D warnings
+cargo test --release --locked
+node --test web.test.mjs
+# On a compatible GPU, also run the hardware integration test.
+cargo test --release --locked --test roundtrip -- --ignored
+```
+
+The integration test reloads the export and compares its pixels with the predicted result from a tenth camera. Unit tests compare small budget searches against exhaustive enumeration. The Node check runs the shipped WebAssembly build.
+
+### Flight Helmet results
+
+On an NVIDIA GeForce RTX 4060 Laptop GPU with driver 620.85.02, process VRAM started at 3.96875 MiB, rose to 84.03125 MiB with the original textures and returned to 3.96875 MiB after release. The original texture delta was **80.0625 MiB**. At a 16 MiB budget the process rose to 19.96875 MiB. Subtracting the baseline gave exactly **16 MiB**. That plan had 16.2% lower RGB RMSE than the uniform baseline on the test views.
+
+| Cap (MiB) | Measured VRAM (MiB) | Raw selected (MiB) | Raw uniform (MiB) | Selected RMSE | Uniform RMSE |
+|---:|---:|---:|---:|---:|---:|
+| 4 | 4 | 3.97 | 3.96 | 7.23 | 8.06 |
+| 8 | 8 | 7.97 | 7.94 | 5.94 | 6.90 |
+| 16 | 16 | 15.92 | 15.91 | 4.60 | 5.48 |
+| 32 | 32 | 31.92 | 31.89 | 1.97 | 4.13 |
+
+At the measured minimum of 128 KiB, uniform resizing won with an error of 13.20 versus 13.29. View selection, downsampling in discrete steps and interactions between maps can all affect the result.
+
+## Input and preview limits
+
+Use a static binary glTF 2.0 model with one embedded buffer, triangle meshes, TEXCOORD_0 and 1–32 embedded PNG or JPEG images. Up to 64 MiB input, 64 × 1,024² source pixels combined, 8,192 pixels per side, 1 million vertices, 1 million triangles and 4,096 visited nodes. Large inputs can use several times their decoded size in browser memory. Avoid untrusted assets. No sparse accessors, animation, skins, morph targets, required extensions, external files, Draco or KTX2. Only optional transmission and punctual light extensions are accepted. The viewer uses the default scene, or the first scene if none is specified. Other scenes and materials that are invisible to the test cameras can lose detail.
+
+Shading approximates metallic/roughness materials, normals, occlusion and emission with static studio lights, bilinear repeat sampling and opaque surfaces. It ignores vertex colors, custom samplers, alpha, transmission and authored lights. Texture filtering does not linearize sRGB, premultiply alpha or renormalize normal maps. Check the output in your target renderer before adopting it. The source model is never overwritten.
+
+## Rebuild the web bindings and README images
+
+The [web directory](web/) contains the static demo, including the generated engine.js and engine_bg.wasm files. A normal local build only needs native Cargo. To refresh them after changing Rust code, use the wasm-bindgen version pinned in Cargo.toml.
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install --locked wasm-bindgen-cli --version 0.2.130
+./build-web.sh
+cargo run --release --locked --example preview
+```
+
+## Sample and credits
+
+The [Khronos Flight Helmet](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/FlightHelmet) is distributed under [CC0](https://creativecommons.org/publicdomain/zero/1.0/), with conversion by Gary Hsu. The bundled GLB uses resized textures for a smaller download. To recreate it from the upstream glTF folder, run these commands with the upstream files in FlightHelmet/glTF.
+
+```sh
+npx --yes @gltf-transform/cli@4.3.0 resize FlightHelmet/glTF/FlightHelmet.gltf target/flight.glb --width 1024 --height 1024
+npx --yes @gltf-transform/cli@4.3.0 jpeg target/flight.glb ./web/flight-helmet.glb --quality 95 --formats png
+```
+
+The example program renders the original and error PNGs. The web demo bundles [DM Sans](web/fonts/dm-sans-license.txt) and [Bricolage Grotesque](web/fonts/bricolage-grotesque-license.txt) under the SIL Open Font License.
