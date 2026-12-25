@@ -3,14 +3,15 @@ import init, { Optimizer } from './engine.js';
 const MiB = 1024 * 1024;
 let model,
   source,
-  isSample,
+  sample,
   local = false,
   recordings;
 const ready = (async () => {
   const wasm = await fetch(new URL('./engine_bg.wasm', import.meta.url));
   // Static deployments never contact localhost or upload a user's file.
   local =
-    location.origin === 'http://127.0.0.1:4174' && wasm.headers.get('X-Texture-Lab') === 'vulkan-nvml';
+    location.origin === 'http://127.0.0.1:4174' &&
+    wasm.headers.get('X-Texture-Lab') === 'vulkan-nvml';
   await init({ module_or_path: await wasm.arrayBuffer() });
 })();
 
@@ -36,9 +37,10 @@ async function plan(bytes) {
       warning = 'Live reading unavailable. ' + e.message;
     }
   }
-  if (isSample) {
+  if (sample) {
     recordings ??= fetch('./benchmarks.json')
       .then((r) => r.json())
+      .then((models) => models[sample] || [])
       .catch(() => []);
     const run = (await recordings).find((r) => r.budget === bytes);
     if (run) {
@@ -92,17 +94,19 @@ self.onmessage = async ({ data }) => {
   try {
     await ready;
     if (type === 'open') {
-      isSample = data.demo;
+      sample = data.sample;
       source = local ? data.file : null;
       model = new Optimizer(new Uint8Array(data.file));
       const [minimum, original] = model.limits();
-      const defaultBudget = Math.min(
-        original,
-        Math.max(
-          minimum,
-          original > 5 * MiB ? Math.round(original / 5 / MiB) * MiB : Math.round(original / 5),
-        ),
-      );
+      const defaultBudget = sample
+        ? 16 * MiB
+        : Math.min(
+            original,
+            Math.max(
+              minimum,
+              original > 5 * MiB ? Math.round(original / 5 / MiB) * MiB : Math.round(original / 5),
+            ),
+          );
       if (local) postMessage({ type: 'probing' });
       const report = await plan(defaultBudget);
       const thumbs = model.thumbnails();

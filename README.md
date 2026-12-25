@@ -4,11 +4,11 @@ Fit the textures of a static GLB model into a GPU memory budget. The same Rust l
 
 ## Try it
 
-The bundled Flight Helmet sample went from **80.06 MiB to 16 MiB of measured texture VRAM** on an RTX 4060 Laptop GPU. The selected textures yielded 16.2% lower RGB error than a uniform resize at a similar raw byte count. [Inspect the raw readings](web/benchmarks.json).
+The Vintage Camera sample went from **96.06 MiB to 15.75 MiB of measured texture VRAM** on an RTX 4060 Laptop GPU. The selected textures yielded 16.6% lower RGB error than a uniform resize at a similar raw byte count. [Inspect the raw readings](web/benchmarks.json).
 
 | Original | Pixel error after optimization |
 |:--:|:--:|
-| <img src="web/original.png" width="330" alt="Flight Helmet sample"> | <img src="web/error.png" width="330" alt="Heatmap of RGB differences at 16 MiB"> |
+| <img src="web/original.png" width="330" alt="Vintage Camera, adapted from Camera 01 by Rajil Jose Macatangay"> | <img src="web/error.png" width="330" alt="Heatmap of RGB differences at 16 MiB"> |
 
 Install stable Rust and Cargo. From the repository root, run
 
@@ -16,7 +16,9 @@ Install stable Rust and Cargo. From the repository root, run
 cargo run --release --locked -- serve
 ```
 
-Open [Texture Lab](http://127.0.0.1:4174/). Drag the divider to compare renders, press play to rotate the model, or inspect the heatmap. Try a preset, move the slider or enter a value in MiB. Download the optimized GLB or export the JSON measurements. Open another model with **Open GLB** or drop it onto the page.
+Open [Texture Lab](http://127.0.0.1:4174/). Drag the divider to compare renders, press play to rotate the model, or inspect the heatmap. Try a preset, move the slider or enter a value in MiB. Download the optimized GLB or export the JSON measurements. Choose a different model below the preview or use the download arrow beside it to save its input GLB.
+
+To test the full workflow, download the [Classic Laptop test GLB](web/classic-laptop.glb) and drop it onto the page or select **Open GLB**. Change the budget, export the optimized file and open it again. The **Original** reading now refers to the exported textures. Uploaded files never use saved readings, even when their names match a sample.
 
 ### Read the GPU counter
 
@@ -25,7 +27,7 @@ On Linux, use the exact loopback address above with the NVIDIA driver, NVML and 
 | Badge | Source |
 |---|---|
 | Live | A fresh local GPU upload and process VRAM reading for this input and budget. |
-| Recorded | A [saved hardware run](./web/benchmarks.json) for the bundled Flight Helmet at 4, 8, 16 or 32 MiB. The worker replays its exact selection and checks the resulting sizes and error. |
+| Recorded | A [saved hardware run](./web/benchmarks.json) for each bundled model at 4, 8, 16 or 32 MiB. The worker replays its exact selection and checks the resulting sizes and error. |
 | Estimate | Raw RGBA8 pixels including mipmaps when live measurements and matching recordings are unavailable. |
 
 The static build runs in the browser without contacting a helper. A visitor can try custom GLBs there. Live readings require the native preview or CLI.
@@ -36,7 +38,7 @@ From this directory, the following creates a new GLB and prints JSON. The CLI wi
 
 ```sh
 cargo build --release --locked
-target/release/texture-lab --measure ./web/flight-helmet.glb 16 target/helmet-16.glb > target/report.json
+target/release/texture-lab --measure ./web/camera-01.glb 16 target/camera-16.glb > target/report.json
 ```
 
 ## How measurement works
@@ -67,6 +69,19 @@ cargo test --release --locked --test roundtrip -- --ignored
 ```
 
 The integration test reloads the export and compares its pixels with the predicted result from a tenth camera. Unit tests compare small budget searches against exhaustive enumeration. The Node check runs the shipped WebAssembly build.
+
+### Vintage Camera results
+
+On an RTX 4060 Laptop GPU with driver 620.85.02, the process used 3.96875 MiB before the upload, 100.03125 MiB with the original textures and 3.96875 MiB after release. At the 16 MiB setting, the process reached 19.71875 MiB. The texture allocation fell from **96.0625 MiB to 15.75 MiB**. RGB RMSE was 16.6% lower than uniform resizing across three held-out views.
+
+| Cap (MiB) | Measured VRAM (MiB) | Raw selected (MiB) | Raw uniform (MiB) | Selected RMSE | Uniform RMSE |
+|---:|---:|---:|---:|---:|---:|
+| 4 | 4 | 3.94 | 3.92 | 19.73 | 20.96 |
+| 8 | 8 | 7.94 | 7.92 | 14.10 | 17.33 |
+| 16 | 15.75 | 15.69 | 15.68 | 11.19 | 13.41 |
+| 32 | 31.75 | 31.69 | 31.68 | 6.03 | 9.39 |
+
+Results depend on the asset. At 32 MiB on Classic Laptop the uniform resize had slightly lower error, 1.92 versus 1.94. The benchmark JSON groups runs by input filename and includes the raw counter readings for all three models.
 
 ### Flight Helmet results
 
@@ -99,6 +114,13 @@ cargo run --release --locked --example preview
 ```
 
 ## Sample and credits
+
+The three models are free, third-party [CC0 assets](https://creativecommons.org/publicdomain/zero/1.0/). Texture Lab supplies the optimizer, renders and measurements.
+
+- **Vintage Camera** is adapted from [Camera 01 by Rajil Jose Macatangay](https://polyhaven.com/a/Camera_01) on Poly Haven. The demo omits the long strap, uses a dark opaque lens for the preview renderer, and combines the 2K body maps with the 1K lens and fitting maps.
+- **Classic Laptop** is [Arrangemonk’s model](https://polyhaven.com/a/classic_laptop) from Poly Haven. The test file uses the 2K textures.
+
+Both [Poly Haven models](https://polyhaven.com/license) were packed into standalone GLBs with MikkTSpace tangents using glTF Transform 4.3.0. Each includes a source credit in its glTF asset metadata.
 
 The [Khronos Flight Helmet](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/FlightHelmet) is distributed under [CC0](https://creativecommons.org/publicdomain/zero/1.0/), with conversion by Gary Hsu. The bundled GLB uses resized textures for a smaller download. To recreate it from the upstream glTF folder, run these commands with the upstream files in FlightHelmet/glTF.
 

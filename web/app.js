@@ -3,6 +3,7 @@ const stage = $('#stage'),
   scene = $('#scene'),
   slider = $('#slider'),
   amount = $('#amount');
+const library = document.querySelectorAll('[data-sample]');
 const MiB = 1024 * 1024;
 const decimal = (value, digits = 2) => Number(value.toFixed(digits));
 const memory = (bytes) =>
@@ -45,7 +46,8 @@ function buttons() {
   $('#spin').disabled = !report || !!pending;
   $('#rerun').disabled = $('#device').disabled = busy;
   $('.usage').setAttribute('aria-busy', String(busy));
-  for (const button of document.querySelectorAll('[data-cap]')) button.disabled = !report || !!pending;
+  for (const button of document.querySelectorAll('[data-cap]'))
+    button.disabled = !report || !!pending;
   slider.disabled = amount.disabled =
     !report || !!pending || limits(report).minimum === limits(report).original;
 }
@@ -112,6 +114,7 @@ function measurements(data) {
   const used = gpu?.optimized.delta ?? data.used;
   const name = gpu?.device.replace(/^NVIDIA GeForce /, '').replace(/ Laptop GPU$/, ' Laptop');
   $('#rerun').hidden = !current.local;
+  $('#signal').hidden = false;
   $('#signal').dataset.source = source;
   text('#signal', { live: 'Live', recorded: 'Recorded', estimated: 'Estimate' }[source]);
   text('#device span', gpu ? name + ' · NVML' : 'RGBA8 with mipmaps');
@@ -165,6 +168,8 @@ function measurements(data) {
       ? 'Vulkan allocation per texture, before driver rounding.'
       : 'Estimated RGBA8 size per texture, including mipmaps.',
   );
+  text('#original-size', memory(original));
+  text('#optimized-size', memory(used));
   text('#start', memory(original));
   text('#used', memory(used));
   $('#bar').style.width = (used / original) * 100 + '%';
@@ -185,17 +190,23 @@ function display(data) {
   setBudget(budget);
   text('#min', memory(minimum));
   text('#max', memory(original));
-  text('#filename', current.demo ? 'Flight Helmet' : fileName(current.name));
+  const { sample } = current;
+  text('#filename', sample ? sample.querySelector('strong').textContent : fileName(current.name));
+  stage.dataset.model = sample?.dataset.sample || '';
+  $('#credit').hidden = !sample;
+  if (sample) {
+    $('#artist').href = sample.dataset.url;
+    text('#artist span', sample.dataset.credit);
+  }
+  for (const button of library) button.setAttribute('aria-pressed', String(button === sample));
   text(
     '#details',
     [
-      current.demo ? 'Sample GLB' : 'GLB',
       data.triangles.toLocaleString('en-US') + ' triangles',
       rows.length + (rows.length === 1 ? ' texture' : ' textures'),
     ].join('  ·  '),
   );
-  $('#sample').hidden = current.demo;
-  $('#presets').hidden = !current.demo;
+  $('#presets').hidden = !sample;
   measurements(data);
   if (motion.matches) {
     for (const selector of ['.metrics', '#used', '#saved']) {
@@ -263,10 +274,9 @@ function display(data) {
 }
 
 function frameSize() {
-  return Math.min(
-    1100,
-    Math.round(Math.min(scene.clientWidth, scene.clientHeight) * Math.max(1.5, devicePixelRatio)),
-  );
+  const canvas = stage.dataset.view === 'heat' ? $('#diff') : $('#optimized');
+  const side = Math.min(scene.clientWidth, canvas.clientHeight);
+  return Math.min(1100, Math.round(side * Math.max(1.5, devicePixelRatio)));
 }
 function requestFrame(size = frameSize()) {
   if (!current || !camera || !size) return;
@@ -288,12 +298,22 @@ function paint({ rgba, size }) {
   frameInFlight = false;
   if (!current.painted) {
     current.painted = true;
+    const poster = $('#poster');
     if (motion.matches) {
-      scene.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
+      if (!poster.hidden && current.sample === library[0]) {
+        poster.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250 }).onfinish = () => {
+          poster.hidden = true;
+        };
+      } else {
+        poster.hidden = true;
+        scene.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+      }
       if (stage.dataset.view === 'split') reveal();
+    } else {
+      poster.hidden = true;
     }
   }
-  stage.setAttribute('aria-busy', 'false');
+  if (!pending) stage.setAttribute('aria-busy', 'false');
   if (!planning && !pending) status('');
   if (queuedSize) {
     const next = queuedSize;
@@ -339,20 +359,25 @@ function receive({ data }) {
     showError(data.message);
   }
 }
-async function load(file) {
+async function load(file, sample) {
   stopSpin();
   cancelAnimationFrame(revealId);
   const id = ++loadId;
   $('#error').hidden = true;
+  pending?.controller.abort();
   pending?.worker.terminate();
   const worker = new Worker('./worker.js', { type: 'module' });
-  pending = { worker, demo: !file, name: file?.name || 'flight-helmet.glb' };
+  const name = file ? file.name : sample.dataset.sample + '.glb';
+  const controller = new AbortController();
+  pending = { worker, sample, name, controller };
+  stage.setAttribute('aria-busy', 'true');
   buttons();
-  status('Opening model…');
+  status(sample ? 'Opening ' + sample.querySelector('strong').textContent + '…' : 'Opening model…');
   const fail = (message) => {
     if (id !== loadId) return;
     worker.terminate();
     pending = null;
+    stage.setAttribute('aria-busy', 'false');
     showError(message);
     status(current ? '' : 'Open a static GLB to try again');
     buttons();
@@ -374,7 +399,8 @@ async function load(file) {
     current.local = data.local;
     current.thumbnails = thumbnails(data.thumbs, data.report.rows);
     current.worker.onmessage = receive;
-    current.worker.onerror = () => showError('Renderer stopped. Reopen a supported GLB to continue.');
+    current.worker.onerror = () =>
+      showError('Renderer stopped. Reopen a supported GLB to continue.');
     frameInFlight = false;
     queuedSize = 0;
     resetView();
@@ -383,12 +409,13 @@ async function load(file) {
   try {
     if (file && (!/\.glb$/i.test(file.name) || file.size > 64 * MiB))
       throw Error('Choose a self-contained .glb file up to 64 MiB.');
-    const source = file || (await fetch('./flight-helmet.glb'));
+    const source = file || (await fetch('./' + name, { signal: controller.signal }));
     if (!file && !source.ok) throw Error('Sample unavailable. Try opening a GLB from your device.');
     const buffer = await source.arrayBuffer();
     if (id !== loadId) return;
     status('Analyzing six camera angles…');
-    worker.postMessage({ type: 'open', demo: !file, file: buffer }, [buffer]);
+    // Uploaded files never inherit saved readings, even if their names match.
+    worker.postMessage({ type: 'open', sample: sample ? name : null, file: buffer }, [buffer]);
   } catch (e) {
     fail(e.message);
   }
@@ -449,7 +476,8 @@ motion.addEventListener('change', () => {
 function resetView() {
   stopSpin();
   cancelReveal();
-  camera = { yaw: current.demo ? -34 : 25, pitch: 9, zoom: 1 };
+  const pose = current.sample?.dataset;
+  camera = { yaw: Number(pose?.yaw ?? 25), pitch: Number(pose?.pitch ?? 9), zoom: 1 };
   text('#zoom', '100%');
   split(50);
 }
@@ -563,7 +591,11 @@ $('#error button').onclick = () => {
   $('#error').hidden = true;
 };
 $('#open').onclick = () => $('#file').click();
-$('#sample').onclick = () => load();
+for (const sample of library) {
+  sample.onclick = () => {
+    if ((pending || current)?.sample !== sample) load(null, sample);
+  };
+}
 $('#file').onchange = (e) => {
   const file = e.target.files[0];
   if (file) load(file);
@@ -608,4 +640,4 @@ $('#report').onclick = () =>
     ),
     fileName(current.name) + '-report.json',
   );
-load();
+load(null, library[0]);
