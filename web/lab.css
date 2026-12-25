@@ -125,7 +125,7 @@ button {
   line-height: 1.4;
 }
 button:hover {
-  background: #2a3852;
+  background-color: #2a3852;
   border-color: #526281;
 }
 button:disabled {
@@ -653,8 +653,14 @@ small,
   font-size: 15px;
   margin-top: 26px;
 }
-.primary:hover {
-  background: #bad6ff;
+/* Keep the entire hit area stationary, including the bottom edge. */
+.primary:enabled:hover {
+  filter: brightness(1.09);
+  box-shadow: 0 5px 22px #82a6fc2b;
+}
+.primary:enabled:active {
+  filter: brightness(0.97);
+  box-shadow: none;
 }
 .local {
   justify-content: center;
@@ -955,14 +961,13 @@ dialog::backdrop {
       border-color 0.2s,
       transform 0.2s;
   }
-  button:not(:disabled):active {
+  button:enabled:not(.primary):active {
     transform: scale(0.97);
   }
-  .primary:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 22px #82a6fc2b;
+  .primary {
+    transition: filter 0.18s, box-shadow 0.18s;
   }
-  .primary:hover svg {
+  .primary:enabled:hover svg {
     transform: translateY(2px);
   }
   .primary svg {
