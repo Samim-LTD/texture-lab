@@ -16,9 +16,11 @@ Install stable Rust and Cargo. From the repository root, run
 cargo run --release --locked -- serve
 ```
 
-Open [Texture Lab](http://127.0.0.1:4174/). Drag the divider to compare renders, press play to rotate the model, or inspect the heatmap. Try a preset, move the slider or enter a value in MiB. Download the optimized GLB or export the JSON measurements. Choose a different model below the preview or use the download arrow beside it to save its input GLB.
+Open [Texture Lab](http://127.0.0.1:4174/). Drag the model to rotate it, or press play to spin it automatically. Select **Compare** and drag the divider to see the original and optimized renders. **Heatmap** shows where they differ.
 
-To test the full workflow, download the [Classic Laptop test GLB](web/classic-laptop.glb) and drop it onto the page or select **Open GLB**. Change the budget, export the optimized file and open it again. The **Original** reading now refers to the exported textures. Uploaded files never use saved readings, even when their names match a sample.
+Choose a preset, move the slider or enter a budget in MiB. Use **Export GLB** to save the optimized model or **Export JSON** to save the measurements. Click the model name at the top to switch samples or download an original GLB.
+
+To test the full workflow, download the [Classic Laptop test GLB](web/classic-laptop.glb) and drop it onto the page or select **Open GLB**. Change the budget, export the optimized file and open it again. The starting texture memory now reflects the exported textures. Uploaded files never use saved readings, even when their names match a sample.
 
 ### Read the GPU counter
 

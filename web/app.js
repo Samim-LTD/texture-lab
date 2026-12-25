@@ -170,12 +170,26 @@ function measurements(data) {
   );
   text('#original-size', memory(original));
   text('#optimized-size', memory(used));
-  text('#start', memory(original));
-  text('#used', memory(used));
-  $('#bar').style.width = (used / original) * 100 + '%';
+  const [number, unit] = memory(used).split(' ');
+  const suffix = document.createElement('span');
+  suffix.textContent = unit;
+  $('#used').replaceChildren(number + ' ', suffix);
   const saved = document.createElement('strong');
   saved.textContent = percent(used, original) + ' saved';
-  $('#saved').replaceChildren(saved, '  ·  ' + memory(original - used) + ' less');
+  $('#saved').replaceChildren(saved, ' from ' + memory(original));
+}
+
+function presetErrors(errors) {
+  let available = false;
+  for (const button of document.querySelectorAll('[data-cap]')) {
+    const error = errors?.[button.dataset.cap];
+    const value = Number.isFinite(error) ? error.toFixed(2) : '';
+    button.querySelector('small').textContent = value;
+    if (value) button.setAttribute('aria-description', 'Recorded RGB error ' + value);
+    else button.removeAttribute('aria-description');
+    if (value) available = true;
+  }
+  $('#legend').hidden = !available;
 }
 
 function display(data) {
@@ -191,9 +205,12 @@ function display(data) {
   text('#min', memory(minimum));
   text('#max', memory(original));
   const { sample } = current;
-  text('#filename', sample ? sample.querySelector('strong').textContent : fileName(current.name));
+  const modelName = sample ? sample.querySelector('strong').textContent : fileName(current.name);
+  text('#filename', modelName);
+  $('#choose').setAttribute('aria-label', modelName + ' · Choose a free test model');
   stage.dataset.model = sample?.dataset.sample || '';
   $('#credit').hidden = !sample;
+  $('#private').hidden = !!sample;
   if (sample) {
     $('#artist').href = sample.dataset.url;
     text('#artist span', sample.dataset.credit);
@@ -274,7 +291,8 @@ function display(data) {
 }
 
 function frameSize() {
-  const canvas = stage.dataset.view === 'heat' ? $('#diff') : $('#optimized');
+  // A hidden canvas has zero height. Measure whichever view is on screen.
+  const canvas = $({ original: '#original', heat: '#diff' }[stage.dataset.view] ?? '#optimized');
   const side = Math.min(scene.clientWidth, canvas.clientHeight);
   return Math.min(1100, Math.round(side * Math.max(1.5, devicePixelRatio)));
 }
@@ -362,11 +380,12 @@ function receive({ data }) {
 async function load(file, sample) {
   stopSpin();
   cancelAnimationFrame(revealId);
+  if (current) window.scrollTo(0, 0);
   const id = ++loadId;
   $('#error').hidden = true;
   pending?.controller.abort();
   pending?.worker.terminate();
-  const worker = new Worker('./worker.js', { type: 'module' });
+  const worker = new Worker('./worker.js?v=studio', { type: 'module' });
   const name = file ? file.name : sample.dataset.sample + '.glb';
   const controller = new AbortController();
   pending = { worker, sample, name, controller };
@@ -398,9 +417,14 @@ async function load(file, sample) {
     pending = null;
     current.local = data.local;
     current.thumbnails = thumbnails(data.thumbs, data.report.rows);
+    presetErrors(data.errors);
     current.worker.onmessage = receive;
     current.worker.onerror = () =>
       showError('Renderer stopped. Reopen a supported GLB to continue.');
+    // The old frame and the new sample's numbers must never be shown together.
+    for (const canvas of scene.querySelectorAll('canvas')) {
+      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    }
     frameInFlight = false;
     queuedSize = 0;
     resetView();
@@ -486,6 +510,9 @@ function zoomBy(delta) {
   text('#zoom', Math.round(camera.zoom * 100) + '%');
   requestFrame();
 }
+function setPitch(degrees) {
+  camera.pitch = Math.max(-89, Math.min(89, degrees));
+}
 function drag(element, start, move, finish) {
   let active;
   element.addEventListener('pointerdown', (e) => {
@@ -512,7 +539,8 @@ drag(
   (e) => ({ x: e.clientX, y: e.clientY, ...camera }),
   (e, d) => {
     camera.yaw = d.yaw + (e.clientX - d.x) * 0.45;
-    camera.pitch = Math.max(-89, Math.min(89, d.pitch - (e.clientY - d.y) * 0.4));
+    // Positive pitch moves the front of the model down with the pointer.
+    setPitch(d.pitch + (e.clientY - d.y) * 0.4);
     requestFrame(380);
   },
   () => requestFrame(),
@@ -535,10 +563,10 @@ scene.addEventListener('keydown', (e) => {
       camera.yaw += 10;
       break;
     case 'ArrowUp':
-      camera.pitch = Math.min(89, camera.pitch + 10);
+      setPitch(camera.pitch - 10);
       break;
     case 'ArrowDown':
-      camera.pitch = Math.max(-89, camera.pitch - 10);
+      setPitch(camera.pitch + 10);
       break;
     case 'Home':
       resetView();
@@ -570,8 +598,10 @@ $('#full').onclick = () =>
 new ResizeObserver(() => requestFrame()).observe(scene);
 for (const b of document.querySelectorAll('[data-mode]')) {
   b.onclick = () => {
+    if (stage.dataset.view === b.dataset.mode) return;
     cancelReveal();
     stage.dataset.view = b.dataset.mode;
+    if (motion.matches && stage.dataset.view === 'split' && wipe.valueAsNumber === 50) reveal();
     if (motion.matches)
       scene.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
     document
@@ -591,8 +621,11 @@ $('#error button').onclick = () => {
   $('#error').hidden = true;
 };
 $('#open').onclick = () => $('#file').click();
+$('#choose').onclick = () => $('#models').showModal();
+$('#models .bare').onclick = () => $('#models').close();
 for (const sample of library) {
   sample.onclick = () => {
+    $('#models').close();
     if ((pending || current)?.sample !== sample) load(null, sample);
   };
 }

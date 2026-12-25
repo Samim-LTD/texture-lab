@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Texture Lab · GPU memory optimizer</title>
   <meta name="description" content="Fit a static GLB model into a texture memory budget. Compare renders and download a resized file, on your device.">
-  <link rel="icon" href="logo.svg" type="image/svg+xml">
-  <link rel="preload" href="original.png" as="image">
-  <link rel="stylesheet" href="lab.css">
-  <script type="module" src="app.js"></script>
+  <link rel="icon" href="logo.svg?v=studio" type="image/svg+xml">
+  <link rel="preload" href="original.png" as="image" fetchpriority="high">
+  <link rel="preload" href="./fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#1e1d1c">
+  <link rel="stylesheet" href="lab.css?v=studio">
+  <script type="module" src="app.js?v=studio-2"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -32,124 +34,98 @@
 </svg>
 <header>
   <div class="wrap line">
-    <h1><img src="logo.svg" width="34" height="34" alt="">Texture Lab</h1>
-    <span class="tagline">GPU memory optimizer</span>
-    <div class="actions">
-      <button id="method" class="bare" aria-label="How it works"><svg><use href="#book"/></svg><span>How it works</span></button>
-      <input type="file" id="file" accept=".glb,model/gltf-binary" hidden>
-      <button id="open"><svg><use href="#in"/></svg>Open GLB</button>
-    </div>
+    <h1><img src="logo.svg?v=studio" width="28" height="28" alt="">Texture Lab</h1>
+    <button id="choose" class="bare" aria-haspopup="dialog" aria-controls="models" title="Choose a free sample model">
+      <span id="filename">Vintage Camera</span>
+      <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <button id="method" class="bare" aria-label="How it works" aria-haspopup="dialog"><svg><use href="#book"/></svg><span>How it works</span></button>
+    <input type="file" id="file" accept=".glb,model/gltf-binary" hidden>
+    <button id="open" aria-label="Open GLB"><svg><use href="#in"/></svg><span>Open<span class="ext"> GLB</span></span></button>
+    <button id="export" class="primary" aria-label="Export GLB" title="Download optimized GLB" disabled><svg><use href="#out"/></svg><span>Export GLB</span></button>
   </div>
 </header>
 <main class="wrap">
   <div id="error" hidden role="alert"><span></span><button class="bare" aria-label="Dismiss"><svg><use href="#close"/></svg></button></div>
-  <div class="workspace">
-    <section class="view" aria-label="Model preview">
-      <div class="model-head">
-        <div class="file-info">
-          <h2 id="filename">Vintage Camera</h2>
-          <div id="credit">Free <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a> model <a id="artist" href="https://polyhaven.com/a/Camera_01" target="_blank" rel="noopener"><span>by Rajil Jose Macatangay</span><svg><use href="#external"/></svg></a></div>
-        </div>
-        <div class="modes" role="group" aria-label="Preview mode">
-          <button data-mode="split" aria-pressed="true"><svg><use href="#split"/></svg>Compare</button>
-          <button data-mode="optimized" aria-pressed="false"><svg><use href="#cube"/></svg>Optimized</button>
-          <button data-mode="heat" aria-pressed="false"><svg><use href="#heat"/></svg>Heatmap</button>
-        </div>
+  <section id="stage" data-model="camera-01" data-view="optimized" aria-busy="true" aria-label="Model preview">
+    <div id="scene" tabindex="0" role="group" aria-label="3D preview. Drag or use arrow keys to orbit. Plus and minus zoom. Home resets.">
+      <img id="poster" src="original.png" alt="" width="800" height="800" fetchpriority="high">
+      <canvas id="original" aria-hidden="true"></canvas>
+      <canvas id="optimized" aria-hidden="true"></canvas>
+      <canvas id="diff" aria-hidden="true"></canvas>
+    </div>
+    <div class="scene-info">
+      <span id="credit">Free <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a> model <a id="artist" href="https://polyhaven.com/a/Camera_01" target="_blank" rel="noopener"><span>by Rajil Jose Macatangay</span><svg><use href="#external"/></svg></a></span>
+      <span id="private" hidden><svg><use href="#lock"/></svg>Files stay on this device</span>
+      <span id="details"></span>
+    </div>
+    <span class="label left">Original <strong id="original-size"></strong></span>
+    <span class="label right">Optimized <strong id="optimized-size"></strong></span>
+    <div class="scale"><span>0</span><i></i><span>48+</span> RGB error</div>
+    <div id="wipe">
+      <input type="range" min="0" max="100" value="50" aria-label="Comparison split position">
+      <span><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg></span>
+    </div>
+    <span id="progress" role="status">Opening model…</span>
+    <span class="orbit"><svg><use href="#orbit"/></svg>Drag to orbit</span>
+    <div class="toolbar">
+      <div class="modes" role="group" aria-label="Preview mode">
+        <button data-mode="original" aria-pressed="false">Original</button>
+        <button data-mode="split" aria-pressed="false">Compare</button>
+        <button data-mode="optimized" aria-pressed="true">Optimized</button>
+        <button data-mode="heat" aria-pressed="false">Heatmap</button>
       </div>
-      <div id="stage" data-model="camera-01" data-view="split" aria-busy="true">
-        <div id="scene" tabindex="0" role="group" aria-label="3D preview. Drag or use arrow keys to orbit. Plus and minus zoom. Home resets.">
-          <img id="poster" src="original.png" alt="" width="800" height="800" fetchpriority="high">
-          <canvas id="original" aria-hidden="true"></canvas>
-          <canvas id="optimized" aria-hidden="true"></canvas>
-          <canvas id="diff" aria-hidden="true"></canvas>
-        </div>
-        <span class="label left">Original <strong id="original-size"></strong></span>
-        <span class="label right">Optimized <strong id="optimized-size"></strong></span>
-        <div class="scale"><span>0</span><i></i><span>48+</span> RGB error</div>
-        <div id="wipe">
-          <input type="range" min="0" max="100" value="50" aria-label="Comparison split position">
-          <span><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg></span>
-        </div>
-        <div class="scene-info">
-          <span id="progress" role="status">Opening model…</span>
-          <span id="details"></span>
-          <span class="orbit"><svg><use href="#orbit"/></svg>Drag to orbit</span>
-        </div>
-        <div class="tools">
-          <button id="spin" title="Auto-rotate" aria-label="Auto-rotate" aria-pressed="false" disabled><svg><use href="#play"/></svg></button>
-          <button id="minus" aria-label="Zoom out" title="Zoom out">−</button>
-          <output id="zoom">100%</output>
-          <button id="plus" aria-label="Zoom in" title="Zoom in">+</button>
-          <button id="reset" aria-label="Reset view" title="Reset view"><svg><use href="#rotate"/></svg></button>
-          <button id="full" aria-label="Toggle full screen" title="Full screen"><svg><use href="#expand"/></svg></button>
-        </div>
+      <div class="tools" role="group" aria-label="View controls">
+        <button id="spin" title="Auto-rotate" aria-label="Auto-rotate" aria-pressed="false" disabled><svg><use href="#play"/></svg></button>
+        <button id="minus" aria-label="Zoom out" title="Zoom out">−</button>
+        <output id="zoom">100%</output>
+        <button id="plus" aria-label="Zoom in" title="Zoom in">+</button>
+        <button id="reset" aria-label="Reset view" title="Reset view"><svg><use href="#rotate"/></svg></button>
+        <button id="full" aria-label="Toggle full screen" title="Full screen"><svg><use href="#expand"/></svg></button>
       </div>
-      <div class="library" role="group" aria-label="Free test models">
-        <div class="model">
-          <button data-sample="camera-01" data-credit="by Rajil Jose Macatangay" data-url="https://polyhaven.com/a/Camera_01" data-yaw="28" data-pitch="20" aria-pressed="true">
-            <img src="camera-01.png" alt="" width="52" height="52">
-            <span><strong>Vintage Camera</strong><small>GLB · 4.0 MB</small></span>
-          </button>
-          <a download href="camera-01.glb" aria-label="Download Vintage Camera test GLB" title="Download test GLB"><svg><use href="#out"/></svg></a>
-        </div>
-        <div class="model">
-          <button data-sample="classic-laptop" data-credit="by Arrangemonk" data-url="https://polyhaven.com/a/classic_laptop" data-yaw="32" data-pitch="24" aria-pressed="false">
-            <img src="classic-laptop.png" alt="" width="52" height="52">
-            <span><strong>Classic Laptop</strong><small>GLB · 6.1 MB</small></span>
-          </button>
-          <a download href="classic-laptop.glb" aria-label="Download Classic Laptop test GLB" title="Download test GLB"><svg><use href="#out"/></svg></a>
-        </div>
-        <div class="model">
-          <button data-sample="flight-helmet" data-credit="from Khronos" data-url="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/FlightHelmet" data-yaw="-34" data-pitch="9" aria-pressed="false">
-            <img src="flight-helmet.png" alt="" width="52" height="52">
-            <span><strong>Flight Helmet</strong><small>GLB · 9.0 MB</small></span>
-          </button>
-          <a download href="flight-helmet.glb" aria-label="Download Flight Helmet test GLB" title="Download test GLB"><svg><use href="#out"/></svg></a>
-        </div>
+    </div>
+  </section>
+  <section class="settings" aria-label="Optimization">
+    <section class="usage" aria-label="Texture memory">
+      <div class="readout">
+        <h2>Texture VRAM</h2>
+        <span id="signal" hidden></span>
+        <button class="bare" id="rerun" aria-label="Measure again" title="Measure again" hidden><svg><use href="#rotate"/></svg></button>
       </div>
+      <output id="used" aria-label="Optimized texture memory">—</output>
+      <p id="saved" aria-live="polite">RGBA8 with mipmaps</p>
+      <button id="device" class="bare" aria-haspopup="dialog" disabled>
+        <svg><use href="#gpu"/></svg><span>Reading texture data…</span>
+        <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
     </section>
-    <section class="settings" aria-label="Optimization">
-      <div class="budget">
-        <div class="row"><label for="amount">Texture budget</label>
-          <div class="entry"><input id="amount" type="number" step="any" inputmode="decimal" value="16" disabled><span>MiB</span></div>
-        </div>
+    <div class="budget">
+      <div class="row">
+        <label for="amount">Texture budget</label>
+        <small id="legend" hidden>MiB / RGB error</small>
+      </div>
+      <div id="presets" role="group" aria-label="Sample budgets">
+        <button data-cap="4" disabled>4 MiB<small></small></button>
+        <button data-cap="8" disabled>8 MiB<small></small></button>
+        <button data-cap="16" disabled>16 MiB<small></small></button>
+        <button data-cap="32" disabled>32 MiB<small></small></button>
+      </div>
+      <div class="custom">
+        <span id="min">Min</span>
         <input id="slider" type="range" aria-label="Texture budget in MiB" min="0" max="96" value="16" step="any" disabled>
-        <div class="ends"><span id="min">Min</span><span id="max">Max</span></div>
-        <div id="presets" role="group" aria-label="Sample budgets">
-          <button data-cap="4" disabled>4 MiB</button>
-          <button data-cap="8" disabled>8 MiB</button>
-          <button data-cap="16" disabled>16 MiB</button>
-          <button data-cap="32" disabled>32 MiB</button>
-        </div>
+        <span id="max">Max</span>
+        <div class="entry"><input id="amount" type="number" step="any" inputmode="decimal" aria-label="Texture budget" value="16" disabled><span>MiB</span></div>
       </div>
-      <section class="usage">
-        <div class="readout">
-          <h3 id="usage-title">Texture VRAM</h3>
-          <span id="signal" hidden></span>
-          <button class="bare" id="rerun" aria-label="Measure again" title="Measure again" hidden><svg><use href="#rotate"/></svg></button>
-        </div>
-        <button id="device" class="bare" aria-haspopup="dialog" disabled>
-          <svg><use href="#gpu"/></svg><span>Reading texture data…</span>
-          <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
-        </button>
-        <div class="row"><span>Original</span><output id="start">—</output></div>
-        <div class="track"><div></div></div>
-        <div class="row"><span class="accent">Optimized</span><output class="accent" id="used">—</output></div>
-        <div class="track"><div id="bar"></div></div>
-        <p id="saved" aria-live="polite">RGBA8 with mipmaps</p>
-      </section>
-      <section class="quality">
-        <div class="row"><h3>Render error</h3><small>Lower is better</small></div>
-        <div class="metrics">
-          <div>Uniform resize<strong id="baseline">—</strong></div>
-          <div>Optimized<strong id="score" class="accent">—</strong></div>
-        </div>
-        <p id="result">RGB RMSE on three held-out views</p>
-      </section>
-      <button class="primary" id="export" disabled><svg><use href="#out"/></svg>Download optimized GLB</button>
-      <div class="local"><svg><use href="#lock"/></svg>Files stay on this device</div>
-    </section>
-  </div>
+    </div>
+  </section>
+  <section class="quality">
+    <h2>Render error <small>RGB RMSE · Lower is better</small></h2>
+    <div class="metrics">
+      <span>Uniform resize <strong id="baseline">—</strong></span>
+      <span>Optimized <strong id="score">—</strong></span>
+    </div>
+    <p id="result">Checking three test views</p>
+  </section>
   <section class="textures">
     <div class="row">
       <h2>Texture breakdown <span id="total"></span></h2>
@@ -166,6 +142,33 @@
   </footer>
 </main>
 <div id="drop" hidden>Drop a static GLB to analyze</div>
+<dialog id="models" aria-labelledby="models-title">
+  <div class="row"><h2 id="models-title">Free test models</h2><button class="bare" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <p>Choose a sample or download its original GLB to test your own import.</p>
+  <div class="library" role="group" aria-label="Free test models">
+    <div class="model">
+      <button data-sample="camera-01" data-credit="by Rajil Jose Macatangay" data-url="https://polyhaven.com/a/Camera_01" data-yaw="28" data-pitch="20" aria-pressed="true">
+        <img src="camera-01.png" alt="" width="52" height="52">
+        <span><strong>Vintage Camera</strong><small>GLB · 4.0 MB</small></span>
+      </button>
+      <a download href="camera-01.glb" aria-label="Download Vintage Camera test GLB" title="Download test GLB"><svg><use href="#out"/></svg></a>
+    </div>
+    <div class="model">
+      <button data-sample="classic-laptop" data-credit="by Arrangemonk" data-url="https://polyhaven.com/a/classic_laptop" data-yaw="32" data-pitch="24" aria-pressed="false">
+        <img src="classic-laptop.png" alt="" width="52" height="52">
+        <span><strong>Classic Laptop</strong><small>GLB · 6.1 MB</small></span>
+      </button>
+      <a download href="classic-laptop.glb" aria-label="Download Classic Laptop test GLB" title="Download test GLB"><svg><use href="#out"/></svg></a>
+    </div>
+    <div class="model">
+      <button data-sample="flight-helmet" data-credit="from Khronos" data-url="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/FlightHelmet" data-yaw="-34" data-pitch="9" aria-pressed="false">
+        <img src="flight-helmet.png" alt="" width="52" height="52">
+        <span><strong>Flight Helmet</strong><small>GLB · 9.0 MB</small></span>
+      </button>
+      <a download href="flight-helmet.glb" aria-label="Download Flight Helmet test GLB" title="Download test GLB"><svg><use href="#out"/></svg></a>
+    </div>
+  </div>
+</dialog>
 <dialog id="readings" aria-labelledby="readings-title">
   <div class="row"><h2 id="readings-title">VRAM measurement</h2><button class="bare" aria-label="Close"><svg><use href="#close"/></svg></button></div>
   <p id="provenance"></p>
@@ -177,7 +180,7 @@
       <tbody id="samples"></tbody>
     </table>
     <p>Texture Lab reads the NVIDIA driver counter before the upload, after the Vulkan queue finishes, and after releasing the textures. Subtracting the starting value isolates the extra VRAM used during the upload.</p>
-    <p>Vulkan packs the images in one device-local allocation. The driver can round up that allocation. The table below the viewer shows each image’s share of the allocation.</p>
+    <p>Vulkan packs the images in one device-local allocation. The driver can round up that allocation. The texture breakdown below the viewer shows each image’s share of the allocation.</p>
   </div>
   <p id="fallback"></p>
   <p id="logical"></p>
@@ -186,15 +189,15 @@
 <dialog id="about">
   <div class="row"><h2>How Texture Lab works</h2><button class="bare" aria-label="Close"><svg><use href="#close"/></svg></button></div>
   <h3>Try a free model</h3>
-  <p>Choose a model below the viewer or use its download arrow to save a test GLB. Try opening that file with <b>Open GLB</b> or dropping it onto the page.</p>
+  <p>Select the model name in the header to switch samples or download a free test GLB. Try opening that file with <b>Open GLB</b> or dropping it onto the page.</p>
   <p>The sample models are third-party work, free under CC0. Rajil Jose Macatangay created <a href="https://polyhaven.com/a/Camera_01">Camera 01</a> and Arrangemonk created <a href="https://polyhaven.com/a/classic_laptop">Classic Laptop</a> for Poly Haven. This camera version omits the strap and uses an opaque lens. <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/FlightHelmet">Flight Helmet</a> comes from Khronos, with glTF conversion by Gary Hsu.</p>
   <h3>1. Measure visible detail</h3>
   <p>Rust renders six angles in your browser. For each image, it measures how much the rendered colors change when the resolution is halved, repeatedly down to about 32 pixels on the long side.</p>
   <h3>2. Allocate texture memory</h3>
   <p>Choose a budget to recalculate automatically. The solver combines those options to minimize estimated error within the limit. Discrete sizes can leave some memory unused. Shared images count once.</p>
   <h3>3. Check the GPU</h3>
-  <p>The Linux preview uploads full RGBA8 mip chains to a discrete NVIDIA GPU through Vulkan. It checks the process VRAM change with NVML and retries smaller texture combinations if the driver rounds up past the budget. Click the device name to inspect the readings.</p>
-  <p>The static demo has recorded RTX 4060 runs for each bundled model at 4, 8, 16 and 32 MiB. Other settings use calculated sizes when a live counter is unavailable. All processing stays on this device.</p>
+  <p>The Linux preview uploads full RGBA8 mip chains to a discrete NVIDIA GPU through Vulkan. It checks the process VRAM change with NVML and retries smaller texture combinations if the driver rounds up past the budget. Select the device name to inspect the readings.</p>
+  <p>Each sample has recorded RTX 4060 runs at 4, 8, 16 and 32 MiB. The numbers below those budgets show the recorded RGB error. Other settings use calculated sizes when a live counter is unavailable. All processing stays on this device.</p>
   <h3>4. Verify on three other angles</h3>
   <p>Each result is compared to a uniform resize at approximately the same cost. Lower root mean squared error (RMSE) means a closer match to the original RGB values, on a 0–255 scale. The heatmap shows the largest channel change per pixel.</p>
   <p id="match"></p>

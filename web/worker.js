@@ -110,7 +110,11 @@ self.onmessage = async ({ data }) => {
       if (local) postMessage({ type: 'probing' });
       const report = await plan(defaultBudget);
       const thumbs = model.thumbnails();
-      postMessage({ type, report, thumbs, id, local }, [thumbs.buffer]);
+      // Reuse the sample's recorded runs. Never attach sample scores to a file upload.
+      const errors = recordings && Object.fromEntries(
+        (await recordings).map((run) => [run.budget / MiB, run.rmse]),
+      );
+      postMessage({ type, report, thumbs, id, local, errors }, [thumbs.buffer]);
     } else if (type === 'plan') {
       await schedule(data);
     } else if (type === 'frame') {
