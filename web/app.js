@@ -459,17 +459,25 @@ function zoomBy(delta) {
   requestFrame();
 }
 function drag(element, start, move, finish) {
-  let origin;
+  let active;
   element.addEventListener('pointerdown', (e) => {
-    if (!current || e.button || !e.isPrimary) return;
+    if (!current || pending || active || e.button || !e.isPrimary) return;
     e.preventDefault();
     element.setPointerCapture(e.pointerId);
-    origin = start(e);
+    active = { pointerId: e.pointerId, origin: start(e) };
   });
   element.addEventListener('pointermove', (e) => {
-    if (element.hasPointerCapture(e.pointerId)) move(e, origin);
+    // Touch pointers can receive implicit capture even when we ignored pointerdown.
+    if (active?.pointerId !== e.pointerId || !element.hasPointerCapture(e.pointerId)) return;
+    move(e, active.origin);
   });
-  element.addEventListener('lostpointercapture', finish);
+  function end(e) {
+    if (active?.pointerId !== e.pointerId) return;
+    active = undefined;
+    finish();
+  }
+  element.addEventListener('pointercancel', end);
+  element.addEventListener('lostpointercapture', end);
 }
 drag(
   scene,
