@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Texture Lab · GPU memory optimizer</title>
+  <meta name="description" content="Fit a static GLB model into a texture memory budget. Compare renders and download a resized file, on your device.">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="lab.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="gpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6q-5-3-10-1v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+  <symbol id="in" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+  <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 20V12M3 7l9 5 9-5"/></symbol>
+  <symbol id="split" viewBox="0 0 24 24"><path d="M12 2v20M8 5H4v14h4m8 0h4V5h-4"/></symbol>
+  <symbol id="heat" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="rotate" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8.3 8.3 0 1 1 1.7 6"/></symbol>
+  <symbol id="orbit" viewBox="0 0 24 24"><path d="M20 8c-2-4-17-3-18 3-.8 4.8 8 6.7 12 5m-3-3 3 3-3 3M21 10c1 1 1 4-2 5"/><circle cx="12" cy="10.5" r="1"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 0v5h-5"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+</svg>
+<header>
+  <div class="wrap line">
+    <h1><img src="logo.svg" width="34" height="34" alt="">Texture Lab</h1>
+    <span class="tagline">GPU memory optimizer</span>
+    <div class="actions">
+      <button id="method" class="bare" aria-label="How it works"><svg><use href="#book"/></svg><span>How it works</span></button>
+      <input type="file" id="file" accept=".glb,model/gltf-binary" hidden>
+      <button id="open"><svg><use href="#in"/></svg>Open GLB</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div id="error" hidden role="alert"><span></span><button class="bare" aria-label="Dismiss"><svg><use href="#close"/></svg></button></div>
+  <div class="workspace">
+    <section class="view" aria-label="Model preview">
+      <div class="model-head">
+        <div class="file-info">
+          <h2 id="filename">Flight Helmet</h2>
+          <div class="meta"><span id="details">Loading sample…</span><button class="bare" id="sample" hidden>Load sample</button></div>
+        </div>
+        <div class="modes" role="group" aria-label="Preview mode">
+          <button data-mode="split" aria-pressed="true"><svg><use href="#split"/></svg>Compare</button>
+          <button data-mode="optimized" aria-pressed="false"><svg><use href="#cube"/></svg>Optimized</button>
+          <button data-mode="heat" aria-pressed="false"><svg><use href="#heat"/></svg>Heatmap</button>
+        </div>
+      </div>
+      <div id="stage" data-view="split" aria-busy="true">
+        <div id="scene" tabindex="0" role="group" aria-label="3D preview. Drag or use arrow keys to orbit. Plus and minus zoom. Home resets.">
+          <canvas id="original" aria-hidden="true"></canvas>
+          <canvas id="optimized" aria-hidden="true"></canvas>
+          <canvas id="diff" aria-hidden="true"></canvas>
+        </div>
+        <span class="label left">Original</span><span class="label right">Optimized</span>
+        <div class="scale"><span>0</span><i></i><span>48+</span> RGB error</div>
+        <div id="wipe">
+          <input type="range" min="0" max="100" value="50" aria-label="Comparison split position">
+          <span><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg></span>
+        </div>
+        <div class="orbit"><svg><use href="#orbit"/></svg>Drag to orbit</div>
+        <div class="tools">
+          <button id="spin" title="Auto-rotate" aria-label="Auto-rotate" aria-pressed="false" disabled><svg><use href="#play"/></svg></button>
+          <button id="minus" aria-label="Zoom out" title="Zoom out">−</button>
+          <output id="zoom">100%</output>
+          <button id="plus" aria-label="Zoom in" title="Zoom in">+</button>
+          <button id="reset" aria-label="Reset view" title="Reset view"><svg><use href="#rotate"/></svg></button>
+          <button id="full" aria-label="Toggle full screen" title="Full screen"><svg><use href="#expand"/></svg></button>
+        </div>
+        <div id="progress" role="status">Analyzing textures…</div>
+      </div>
+    </section>
+    <section class="settings" aria-label="Optimization">
+      <div class="budget">
+        <div class="row"><label for="amount">Texture budget</label>
+          <div class="entry"><input id="amount" type="number" step="any" inputmode="decimal" value="16" disabled><span>MiB</span></div>
+        </div>
+        <input id="slider" type="range" aria-label="Texture budget in MiB" min="0" max="80" value="16" step="any" disabled>
+        <div class="ends"><span id="min">Min</span><span id="max">Max</span></div>
+        <div id="presets" role="group" aria-label="Sample budgets">
+          <button data-cap="4" disabled>4 MiB</button>
+          <button data-cap="8" disabled>8 MiB</button>
+          <button data-cap="16" disabled>16 MiB</button>
+          <button data-cap="32" disabled>32 MiB</button>
+        </div>
+      </div>
+      <section class="usage">
+        <div class="readout">
+          <h3 id="usage-title">Texture VRAM</h3>
+          <span id="signal">Checking…</span>
+          <button class="bare" id="rerun" aria-label="Measure again" title="Measure again" hidden><svg><use href="#rotate"/></svg></button>
+        </div>
+        <button id="device" class="bare" aria-haspopup="dialog" disabled>
+          <svg><use href="#gpu"/></svg><span>Checking hardware support</span>
+          <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+        <div class="row"><span>Original</span><output id="start">—</output></div>
+        <div class="track"><div></div></div>
+        <div class="row"><span class="accent">Optimized</span><output class="accent" id="used">—</output></div>
+        <div class="track"><div id="bar"></div></div>
+        <p id="saved" aria-live="polite">RGBA8 with mipmaps</p>
+      </section>
+      <section class="quality">
+        <div class="row"><h3>Render error</h3><small>Lower is better</small></div>
+        <div class="metrics">
+          <div>Uniform resize<strong id="baseline">—</strong></div>
+          <div>Optimized<strong id="score" class="accent">—</strong></div>
+        </div>
+        <p id="result">RGB RMSE on three held-out views</p>
+      </section>
+      <button class="primary" id="export" disabled><svg><use href="#out"/></svg>Download optimized GLB</button>
+      <div class="local"><svg><use href="#lock"/></svg>Files stay on this device</div>
+    </section>
+  </div>
+  <section class="textures">
+    <div class="row">
+      <h2>Texture breakdown <span id="total"></span></h2>
+      <button class="bare" id="report" disabled><svg><use href="#code"/></svg>Export JSON</button>
+    </div>
+    <p id="breakdown"></p>
+    <table>
+      <thead><tr><th>Material</th><th>Map</th><th>Original</th><th>Optimized</th><th>Memory</th><th>Saved</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+  <footer>RGBA8 textures with all mip levels. Geometry and framebuffers are excluded.
+    <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/FlightHelmet">Flight Helmet · CC0</a>
+  </footer>
+</main>
+<div id="drop" hidden>Drop a static GLB to analyze</div>
+<dialog id="readings" aria-labelledby="readings-title">
+  <div class="row"><h2 id="readings-title">VRAM measurement</h2><button class="bare" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <p id="provenance"></p>
+  <div id="raw" hidden>
+    <h3 id="hardware"></h3>
+    <p id="driver"></p>
+    <table>
+      <thead><tr><th>Process VRAM</th><th>Original</th><th>Optimized</th></tr></thead>
+      <tbody id="samples"></tbody>
+    </table>
+    <p>Texture Lab reads the NVIDIA driver counter before the upload, after the Vulkan queue finishes, and after releasing the textures. Subtracting the starting value isolates the extra VRAM used during the upload.</p>
+    <p>Vulkan packs the images in one device-local allocation. The driver can round up that allocation. The table below the viewer shows each image’s share of the allocation.</p>
+  </div>
+  <p id="fallback"></p>
+  <p id="logical"></p>
+  <p>Export JSON for exact byte counts and texture selections.</p>
+</dialog>
+<dialog id="about">
+  <div class="row"><h2>How Texture Lab works</h2><button class="bare" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <h3>1. Measure visible detail</h3>
+  <p>Rust renders six angles in your browser. For each image, it measures how much the rendered colors change when the resolution is halved, repeatedly down to about 32 pixels on the long side.</p>
+  <h3>2. Allocate texture memory</h3>
+  <p>Choose a budget to recalculate automatically. The solver combines those options to minimize estimated error within the limit. Discrete sizes can leave some memory unused. Shared images count once.</p>
+  <h3>3. Check the GPU</h3>
+  <p>The Linux preview uploads full RGBA8 mip chains to a discrete NVIDIA GPU through Vulkan. It checks the process VRAM change with NVML and retries smaller texture combinations if the driver rounds up past the budget. Click the device name to inspect the readings.</p>
+  <p>The static demo has recorded RTX 4060 runs for the sample at 4, 8, 16 and 32 MiB. Other settings use calculated sizes when a live counter is unavailable. All processing stays on this device.</p>
+  <h3>4. Verify on three other angles</h3>
+  <p>Each result is compared to a uniform resize at approximately the same cost. Lower root mean squared error (RMSE) means a closer match to the original RGB values, on a 0–255 scale. The heatmap shows the largest channel change per pixel.</p>
+  <p id="match"></p>
+  <h3>Limits</h3>
+  <p>Use static, self-contained GLB 2.0 triangle models with up to 32 embedded PNG or JPEG images, 64 MiB per file and 64 megapixels total. No Draco, KTX2, skins or animation.</p>
+  <p>The preview approximates opaque materials with a single UV set and studio lighting. It ignores transparency and transmission. Your engine may look different. Memory assumes uncompressed RGBA8 plus mipmaps. Resized maps are stored as PNG, so file size can grow.</p>
+</dialog>
+</body>
+</html>

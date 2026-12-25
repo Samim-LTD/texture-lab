@@ -1,0 +1,27 @@
+name: Check Texture Lab
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check Rust code
+        run: |
+          cargo fmt --check
+          cargo clippy --release --locked --all-targets -- -D warnings
+      - name: Test optimization and GLB export
+        run: cargo test --release --locked
+      - name: Verify the shipped browser engine and recorded GPU results
+        run: node --test web.test.mjs
