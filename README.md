@@ -1,14 +1,27 @@
 # Texture Lab
 
-Fit the textures of a static GLB model into a GPU memory budget. The same Rust library powers a command line tool and a WebAssembly worker. All model processing stays on the device.
+Choose a texture memory budget for a static GLB model. Texture Lab compares six views of the model to decide which textures can lose resolution with the least visible change. The same Rust optimizer powers the command line tool and the browser’s WebAssembly worker.
 
-## Try it
+[Open the live demo](https://samimdawood.dev/assets/texture-lab/) · [Read the case study](https://samimdawood.dev/projects/texture-lab/) · [Inspect the benchmark data](web/benchmarks.json)
 
-The Vintage Camera sample went from **96.06 MiB to 15.75 MiB of measured texture VRAM** on an RTX 4060 Laptop GPU. The selected textures yielded 16.6% lower RGB error than a uniform resize at a similar raw byte count. [Inspect the raw readings](web/benchmarks.json).
+## Vintage Camera at a 16 MiB budget
+
+On an RTX 4060 Laptop GPU, measured texture VRAM fell from **96.06 MiB to 15.75 MiB**, an **83.6% reduction**. Across three additional views, RGB root mean squared error was **16.6% lower** than uniform resizing at nearly the same raw texture size (11.19 versus 13.41).
+
+In the demo, choose **Compare** and drag the divider across the lens. Switch to **Heatmap** to see where the pixels changed. Try a smaller budget, then export the optimized GLB. Your files stay on your device. The hosted demo labels saved GPU readings and browser estimates separately.
 
 | Original | Pixel error after optimization |
 |:--:|:--:|
 | <img src="web/original.png" width="330" alt="Vintage Camera, adapted from Camera 01 by Rajil Jose Macatangay"> | <img src="web/error.png" width="330" alt="Heatmap of RGB differences at 16 MiB"> |
+
+### Explore the implementation
+
+- [Renderer](src/render.rs) and [optimizer](src/lib.rs) measure how much each texture contributes to the rendered image.
+- [Budget solver](src/plan.rs) searches combinations of texture sizes and discards options that cost more memory without improving the image.
+- [GPU measurement](src/gpu.rs) uploads mipmaps through Vulkan and reads process memory with NVIDIA’s NVML.
+- [Browser worker](web/worker.js) runs the WebAssembly engine and checks saved measurements against the selected sample.
+
+## Try it
 
 Install stable Rust and Cargo. From the repository root, run
 
